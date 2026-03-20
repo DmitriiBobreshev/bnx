@@ -1,11 +1,11 @@
 from fastapi import FastAPI
-from sqlalchemy import text
 
-from app.database import SessionDep
+from app.api.main import api_router
+from app.core.config import settings
 
-app = FastAPI(title="BaronEx")
+app = FastAPI(
+    title=settings.project_name,
+    openapi_url=f"{settings.api_v1_str}/openapi.json",
+)
 
-@app.get("/health")
-async def health(session: SessionDep) -> dict:
-    await session.execute(text("SELECT 1"))
-    return {"status": "ok"}
+app.include_router(api_router, prefix=settings.api_v1_str)
