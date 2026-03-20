@@ -1,12 +1,11 @@
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_session
+from app.database import SessionDep
 
 app = FastAPI(title="BaronEx")
 
 @app.get("/health")
-async def health(session: AsyncSession = Depends(get_session)) -> dict:
+async def health(session: SessionDep) -> dict:
     await session.execute(text("SELECT 1"))
     return {"status": "ok"}
