@@ -6,7 +6,6 @@ from app.database import get_session
 
 app = FastAPI(title="BaronEx")
 
-
 @app.get("/health")
 async def health(session: AsyncSession = Depends(get_session)) -> dict:
     await session.execute(text("SELECT 1"))
