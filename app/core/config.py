@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     database_url: str = "postgresql+asyncpg://baronex:baronex@localhost:5432/baronex"
     poll_interval: float = 10.0
-    api_v1_str: str = "/api/v1"
+    api_v1_str: str = "/v1"
     project_name: str = "BaronEx"
     
     model_config = {"extra": "ignore"}
