@@ -1,10 +1,11 @@
 """Init DB
 
 Revision ID: 546261efff47
-Revises: 
+Revises:
 Create Date: 2026-03-20 15:03:01.303087
 
 """
+
 from typing import Sequence, Union
 
 from alembic import op
@@ -13,7 +14,7 @@ import uuid
 
 
 # revision identifiers, used by Alembic.
-revision: str = '546261efff47'
+revision: str = "546261efff47"
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -21,7 +22,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    
+
     op.create_table(
         "ticker_snapshots",
         sa.Column("id", sa.UUID, primary_key=True, default=uuid.uuid4),
@@ -65,6 +66,7 @@ def upgrade() -> None:
             nullable=False,
         ),
     )
+
 
 def downgrade() -> None:
     """Downgrade schema."""

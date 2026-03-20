@@ -6,6 +6,7 @@ e.g. ``BARONEX_POLL_INTERVAL=30``.  See ``.env.example`` for reference.
 
 from pydantic_settings import BaseSettings
 
+
 class Settings(BaseSettings):
     http_timeout: float = 5.0
     log_level: str = "INFO"
@@ -13,7 +14,7 @@ class Settings(BaseSettings):
     poll_interval: float = 10.0
     api_v1_str: str = "/v1"
     project_name: str = "BaronEx"
-    
+
     model_config = {"extra": "ignore"}
 
 

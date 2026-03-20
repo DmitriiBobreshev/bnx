@@ -7,6 +7,7 @@ from app.core.database import SessionDep
 
 router = APIRouter(prefix="/market", tags=["market"])
 
+
 # TODO: Implement logic to get pairs from database
 @router.get("/pairs", response_model=List[str])
 async def get_pairs(session: SessionDep) -> List[str]:

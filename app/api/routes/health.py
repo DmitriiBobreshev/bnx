@@ -7,6 +7,7 @@ from app.core.database import SessionDep
 
 router = APIRouter(prefix="/health", tags=["health"])
 
+
 @router.get("/")
 async def health(session: SessionDep) -> dict:
     """Check if the server is healthy."""
