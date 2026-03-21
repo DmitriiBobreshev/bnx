@@ -1,8 +1,11 @@
 import logging
 from decimal import Decimal
+from types import MappingProxyType
+
 from app.providers.base import BaseProvider, register
 from app.models.domain.traiding_pair import TradingPair
 from app.models.domain.ticker import Ticker
+from app.models.providers.binance import BinanceExchangeResponse
 from app.core.config import settings
 
 logger: logging.Logger = logging.getLogger(settings.title + "[" + __name__ + "]")
@@ -15,20 +18,29 @@ class BinanceProvider(BaseProvider):
     __base_url: str = "https://api.binance.com/api/v3"
     __ticker_url: str = f"{__base_url}/ticker/bookTicker"
     __pairs_url: str = f"{__base_url}/exchangeInfo"
-    __trading_pairs: list[TradingPair] = []
 
     @property
-    def trading_pairs(self) -> list[TradingPair]:
+    def trading_pairs(self) -> MappingProxyType[str, TradingPair]:
         """Get trading pairs list."""
-        return self.__trading_pairs
+        return self._trading_pairs
 
-    async def get_pairs(self) -> list[TradingPair]:
-        """Get supported pairs list."""
+    async def load_pairs(self) -> None:
+        """Load supported pairs list."""
         logger.info("Getting supported pairs list from Binance")
-        return [
-            TradingPair(base="BTC", quote="USDT"),
-            TradingPair(base="ETH", quote="USDT"),
-        ]
+
+        response = await self._client.get(
+            self.__pairs_url, params={"permissions": '["SPOT"]'}
+        )
+        response.raise_for_status()
+        data: BinanceExchangeResponse = response.json()
+        raw_pairs = {}
+
+        for symbol in data["symbols"]:
+            pair = TradingPair(base=symbol["baseAsset"], quote=symbol["quoteAsset"])
+            raw_pairs[pair.base_key] = pair
+            raw_pairs[pair.quote_key] = pair
+
+        self._trading_pairs = MappingProxyType(raw_pairs)
 
     async def get_ticker(self, pairs: list[TradingPair]) -> list[Ticker]:
         """Get ticker for a given pairs list."""

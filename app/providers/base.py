@@ -1,6 +1,8 @@
 """Base provider class."""
 
 import logging
+from types import MappingProxyType
+import httpx
 from abc import ABC, abstractmethod
 
 from app.models.domain.ticker import Ticker
@@ -13,14 +15,23 @@ logger: logging.Logger = logging.getLogger(settings.title + "[" + __name__ + "]"
 # Registry
 # ---------------------------------------------------------------------------
 
-_REGISTRY: dict[str, type["BaseProvider"]] = {}
+_CLASS_REGISTRY: list[type["BaseProvider"]] = []
+_INSTANCES: dict[str, "BaseProvider"] = {}
 
 
 def register(cls: type["BaseProvider"]) -> type["BaseProvider"]:
-    """Class decorator — registers a provider automatically."""
-    logger.debug("Registering provider=%s", cls.__class__.__name__)
-    _REGISTRY[cls.__class__.__name__] = cls
+    """Class decorator — registers a provider class for later instantiation."""
+    logger.debug("Registered provider class=%s", cls.__name__)
+    _CLASS_REGISTRY.append(cls)
     return cls
+
+
+def init_providers(client: httpx.AsyncClient) -> None:
+    """Instantiate all registered providers with a shared client."""
+    for cls in _CLASS_REGISTRY:
+        instance = cls(client)
+        _INSTANCES[cls.__name__] = instance
+        logger.info("Initialized provider=%s", cls.__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -31,12 +42,25 @@ def register(cls: type["BaseProvider"]) -> type["BaseProvider"]:
 class BaseProvider(ABC):
     """Base class for all exchange providers."""
 
+    _client: httpx.AsyncClient
+    _trading_pairs: MappingProxyType[str, TradingPair] = MappingProxyType({})
+
+    def __init__(self, client: httpx.AsyncClient) -> None:
+        """Initialize the provider with a client."""
+        self._client = client
+
+    @property
     @abstractmethod
-    async def get_pairs(self) -> list[TradingPair]:
-        """Get supported pairs list."""
-        pass
+    def trading_pairs(self) -> MappingProxyType[str, TradingPair]:
+        """Get trading pairs dictionary."""
+        raise NotImplementedError(f"{type(self).__name__} must implement trading_pairs")
+
+    @abstractmethod
+    async def load_pairs(self) -> None:
+        """Load supported pairs dictionary."""
+        raise NotImplementedError(f"{type(self).__name__} must implement get_pairs")
 
     @abstractmethod
     async def get_ticker(self, pairs: list[TradingPair]) -> list[Ticker]:
         """Get ticker for a given symbols list."""
-        pass
+        raise NotImplementedError(f"{type(self).__name__} must implement get_ticker")
