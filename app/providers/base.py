@@ -1,10 +1,6 @@
 """Base provider class."""
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from decimal import Decimal
-
-from pydantic import Field
 
 from app.models.domain.ticker import Ticker
 from app.models.domain.traiding_pair import TradingPair
@@ -23,11 +19,6 @@ def register(cls: type["BaseProvider"]) -> type["BaseProvider"]:
     return cls
 
 
-def get_all_exchange_classes() -> list[type["BaseProvider"]]:
-    """Return all registered provider classes."""
-    return list(_REGISTRY.values())
-
-
 # ---------------------------------------------------------------------------
 # Base provider
 # ---------------------------------------------------------------------------
@@ -42,6 +33,6 @@ class BaseProvider(ABC):
         pass
 
     @abstractmethod
-    async def get_ticker(self, symbol: list[str]) -> list[Ticker]:
+    async def get_ticker(self, pairs: list[TradingPair]) -> list[Ticker]:
         """Get ticker for a given symbols list."""
         pass
