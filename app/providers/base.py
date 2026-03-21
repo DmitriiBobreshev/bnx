@@ -25,12 +25,21 @@ def register(cls: type["BaseProvider"]) -> type["BaseProvider"]:
     return cls
 
 
+_initialized: bool = False
+
+
 def init_providers(client: httpx.AsyncClient) -> None:
-    """Instantiate all registered providers with a shared client."""
+    """Instantiate all registered providers with a shared client. Can only be called once."""
+    global _initialized
+    if _initialized:
+        logger.warning("Providers already initialized, skipping initialization")
+        return
+
     for cls in _CLASS_REGISTRY:
         instance = cls(client)
         _INSTANCES[cls.__name__] = instance
         logger.info("Initialized provider=%s", cls.__name__)
+    _initialized = True
 
 
 # ---------------------------------------------------------------------------

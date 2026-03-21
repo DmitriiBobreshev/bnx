@@ -1,31 +1,20 @@
 """Market endpoints."""
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from typing import Annotated
 
 from app.models.api import MarketPairQuery, MarketPairResponse
 from app.models.db import PolledPairCreate
-from app.services.market import MarketService
-from app.services.poller import PollerService
-from app.providers import get_all_providers
-from app.core.database import SessionDep
+from app.api.deps import MarketServiceDep, PollerServiceDep
 
 router = APIRouter(prefix="/market", tags=["market"])
-
-
-def get_market_service() -> MarketService:
-    return MarketService(providers=get_all_providers())
-
-
-def get_poller_service(session: SessionDep) -> PollerService:
-    return PollerService(session=session, providers=get_all_providers())
 
 
 @router.get("/pairs", response_model=list[MarketPairResponse])
 async def get_pairs(
     ticker_query: Annotated[MarketPairQuery, Query()],
-    svc: Annotated[MarketService, Depends(get_market_service)],
-    poller: Annotated[PollerService, Depends(get_poller_service)],
+    svc: MarketServiceDep,
+    poller: PollerServiceDep,
     background_tasks: BackgroundTasks,
 ) -> list[MarketPairResponse]:
     """Get rates for requested trading pairs across all exchanges."""

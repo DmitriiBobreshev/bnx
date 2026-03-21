@@ -27,9 +27,3 @@ class PolledPairCreate(PolledPairBase):
     symbol: str
     base: str
     quote: str
-
-
-class PolledPairPublic(PolledPairBase):
-    """Public polled pair model."""
-
-    id: uuid.UUID

@@ -2,11 +2,11 @@
 
 import asyncio
 import logging
-
+from decimal import Decimal
 from app.core.config import settings
 from app.models.api.market import ExchangeRate, MarketPairResponse
 from app.models.domain import Ticker, TradingPair
-from app.providers.base import BaseProvider
+from app.providers import ProvidersDep, BaseProvider
 
 logger = logging.getLogger(settings.title + "[" + __name__ + "]")
 
@@ -14,7 +14,7 @@ logger = logging.getLogger(settings.title + "[" + __name__ + "]")
 class MarketService:
     """Market service — orchestrates providers to fetch rates."""
 
-    def __init__(self, providers: list[BaseProvider]) -> None:
+    def __init__(self, providers: ProvidersDep) -> None:
         self._providers = providers
 
     def _get_pairs(
@@ -52,12 +52,15 @@ class MarketService:
                 pair_data.setdefault(pair, {})[provider.name] = ticker
         return pair_data
 
+    def calculate_mid(self, ticker: Ticker) -> Decimal:
+        return Decimal((ticker.bid_price + ticker.ask_price) / 2)
+
     def _build_response(
         self, pair: TradingPair, source_tickers: dict[str, Ticker]
     ) -> MarketPairResponse:
         rates: list[ExchangeRate] = []
         for source, ticker in source_tickers.items():
-            mid = (ticker.bid_price + ticker.ask_price) / 2
+            mid = self.calculate_mid(ticker)
             rates.append(
                 ExchangeRate(
                     source=source,
@@ -93,3 +96,17 @@ class MarketService:
         return [
             self._build_response(pair, tickers) for pair, tickers in pair_data.items()
         ]
+
+    async def get_rates_for_polled_pairs(
+        self, polled_pairs: list[TradingPair]
+    ) -> dict[TradingPair, dict[str, Ticker]]:
+        tasks = [
+            asyncio.create_task(p.get_ticker(polled_pairs)) for p in self._providers
+        ]
+        results: list[dict[TradingPair, Ticker]] = await asyncio.gather(*tasks)
+
+        pair_data: dict[TradingPair, dict[str, Ticker]] = {}
+        for provider, result in zip(self._providers, results):
+            for pair, ticker in result.items():
+                pair_data.setdefault(pair, {})[provider.name] = ticker
+        return pair_data

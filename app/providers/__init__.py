@@ -5,7 +5,11 @@ import pkgutil
 import logging
 from pathlib import Path
 
+from typing import Annotated
+
 import httpx
+from fastapi import Depends
+
 from app.providers.base import BaseProvider, _INSTANCES, init_providers
 from app.core.config import settings
 
@@ -36,11 +40,21 @@ async def load_exchange_providers(client: httpx.AsyncClient) -> None:
             continue
 
 
-def get_provider(name: str) -> BaseProvider:
-    """Get a registered provider by name."""
-    return _INSTANCES[name]
-
-
 def get_all_providers() -> list[BaseProvider]:
     """Return all registered providers."""
     return list(_INSTANCES.values())
+
+
+ProvidersDep = Annotated[list[BaseProvider], Depends(get_all_providers)]
+
+
+async def reload_all_pairs() -> None:
+    """Reload all pairs for all providers."""
+    for provider in get_all_providers():
+        try:
+            logger.info("Reloading pairs for provider=%s", provider.__class__.__name__)
+            await provider.load_pairs()
+        except Exception:
+            logger.exception(
+                "Error reloading pairs for provider=%s", provider.__class__.__name__
+            )

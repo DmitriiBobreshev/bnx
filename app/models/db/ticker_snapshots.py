@@ -26,12 +26,6 @@ class TickerSnapshot(TickerSnapshotBase, table=True):
     recorded_at: datetime = Field(default_factory=datetime.now, index=True)
 
 
-class TickerSnapshotPublic(TickerSnapshotBase):
-    """Public ticker snapshot model."""
-
-    id: uuid.UUID
-
-
 class TickerSnapshotCreate(TickerSnapshotBase):
     """Create ticker snapshot model."""
 
