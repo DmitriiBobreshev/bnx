@@ -2,9 +2,13 @@
 
 import importlib
 import pkgutil
+import logging
 from pathlib import Path
 
 from app.providers.base import BaseProvider, _REGISTRY
+from app.core.config import settings
+
+logger: logging.Logger = logging.getLogger(settings.title + "[" + __name__ + "]")
 
 
 def discover_providers() -> None:
@@ -12,6 +16,7 @@ def discover_providers() -> None:
     package_dir = Path(__file__).resolve().parent
     for info in pkgutil.iter_modules([str(package_dir)]):
         if info.name != "base":
+            logger.info("Discovering provider=%s", info.name)
             importlib.import_module(f"{__name__}.{info.name}")
 
 

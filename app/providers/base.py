@@ -1,10 +1,13 @@
 """Base provider class."""
 
+import logging
 from abc import ABC, abstractmethod
 
 from app.models.domain.ticker import Ticker
 from app.models.domain.traiding_pair import TradingPair
+from app.core.config import settings
 
+logger: logging.Logger = logging.getLogger(settings.title + "[" + __name__ + "]")
 
 # ---------------------------------------------------------------------------
 # Registry
@@ -15,6 +18,7 @@ _REGISTRY: dict[str, type["BaseProvider"]] = {}
 
 def register(cls: type["BaseProvider"]) -> type["BaseProvider"]:
     """Class decorator — registers a provider automatically."""
+    logger.debug("Registering provider: " + cls.name)
     _REGISTRY[cls.name] = cls
     return cls
 

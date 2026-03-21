@@ -8,6 +8,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
+    title: str = "BaronEx"
     http_timeout: float = 5.0
     log_level: str = "INFO"
     database_url: str = "postgresql+asyncpg://baronex:baronex@localhost:5432/baronex"
