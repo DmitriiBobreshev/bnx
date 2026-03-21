@@ -12,3 +12,11 @@ class BinanceSymbol(TypedDict):
 
 class BinanceExchangeResponse(TypedDict):
     symbols: list[BinanceSymbol]
+
+
+class BinanceTickerInfo(TypedDict):
+    symbol: str
+    bidPrice: str
+    bidQty: str
+    askPrice: str
+    askQty: str

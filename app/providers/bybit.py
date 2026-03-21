@@ -1,7 +1,7 @@
 import logging
 from decimal import Decimal
 from types import MappingProxyType
-from app.models.providers.bybit import BybitExchangeResponse
+from app.models.providers.bybit import BybitExchangeResponse, BybitTickerResponse
 from app.providers.base import BaseProvider, register
 from app.models.domain.traiding_pair import TradingPair
 from app.models.domain.ticker import Ticker
@@ -37,14 +37,22 @@ class BybitProvider(BaseProvider):
 
         self._trading_pairs = MappingProxyType(raw_pairs)
 
-    async def get_ticker(self, pairs: list[TradingPair]) -> list[Ticker]:
+    async def get_ticker(self, pairs: list[TradingPair]) -> dict[TradingPair, Ticker]:
         """Get ticker for a given pairs list."""
         logger.info("Getting ticker for a given pairs list from Bybit")
-        return [
-            Ticker(
-                bid_price=Decimal("10000"),
-                bid_qty=Decimal("0.01"),
-                ask_price=Decimal("10001"),
-                ask_qty=Decimal("0.01"),
-            )
-        ]
+        response = await self._client.get(
+            self.__ticker_url, params={"category": "spot"}
+        )
+        response.raise_for_status()
+        data: BybitTickerResponse = response.json()
+        res = {}
+        for item in data["result"]["list"]:
+            for pair in pairs:
+                if item["symbol"] == pair.base_key:
+                    res[pair] = Ticker(
+                        bid_price=Decimal(item["bid1Price"]),
+                        bid_qty=Decimal(item["bid1Size"]),
+                        ask_price=Decimal(item["ask1Price"]),
+                        ask_qty=Decimal(item["ask1Size"]),
+                    )
+        return res

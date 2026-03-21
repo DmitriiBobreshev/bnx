@@ -61,6 +61,6 @@ class BaseProvider(ABC):
         raise NotImplementedError(f"{type(self).__name__} must implement get_pairs")
 
     @abstractmethod
-    async def get_ticker(self, pairs: list[TradingPair]) -> list[Ticker]:
+    async def get_ticker(self, pairs: list[TradingPair]) -> dict[TradingPair, Ticker]:
         """Get ticker for a given symbols list."""
         raise NotImplementedError(f"{type(self).__name__} must implement get_ticker")

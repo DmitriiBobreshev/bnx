@@ -15,3 +15,19 @@ class BybitExchangeInfo(TypedDict):
 
 class BybitExchangeResponse(TypedDict):
     result: BybitExchangeInfo
+
+
+class BybitTickerSymbol(TypedDict):
+    symbol: str
+    bid1Price: str
+    bid1Size: str
+    ask1Price: str
+    ask1Size: str
+
+
+class BybitTickerInfo(TypedDict):
+    list: list[BybitTickerSymbol]
+
+
+class BybitTickerResponse(TypedDict):
+    result: BybitTickerInfo
