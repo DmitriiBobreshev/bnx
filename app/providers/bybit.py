@@ -1,5 +1,5 @@
 import logging
-
+from decimal import Decimal
 from app.providers.base import BaseProvider, register
 from app.models.domain.traiding_pair import TradingPair
 from app.models.domain.ticker import Ticker
@@ -12,11 +12,11 @@ logger: logging.Logger = logging.getLogger(settings.title + "[" + __name__ + "]"
 class BybitProvider(BaseProvider):
     """Bybit provider."""
 
-    name: str = "bybit"
+    __base_url: str = "https://api.bybit.com/v5"
+    __ticker_url: str = f"{__base_url}/market/tickers"
+    __pairs_url: str = f"{__base_url}/market/symbols"
 
-    base_url: str = "https://api.bybit.com/v5"
-    ticker_url: str = f"{base_url}/market/tickers"
-    pairs_url: str = f"{base_url}/market/symbols"
+    __trading_pairs: list[TradingPair] = []
 
     async def get_pairs(self) -> list[TradingPair]:
         """Get supported pairs list."""
@@ -30,6 +30,10 @@ class BybitProvider(BaseProvider):
         """Get ticker for a given pairs list."""
         logger.info("Getting ticker for a given pairs list from Bybit")
         return [
-            Ticker(bid_price=10000, bid_qty=0.01, ask_price=10001, ask_qty=0.01)
-            for pair in pairs
+            Ticker(
+                bid_price=Decimal("10000"),
+                bid_qty=Decimal("0.01"),
+                ask_price=Decimal("10001"),
+                ask_qty=Decimal("0.01"),
+            )
         ]

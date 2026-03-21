@@ -18,8 +18,8 @@ _REGISTRY: dict[str, type["BaseProvider"]] = {}
 
 def register(cls: type["BaseProvider"]) -> type["BaseProvider"]:
     """Class decorator — registers a provider automatically."""
-    logger.debug("Registering provider: " + cls.name)
-    _REGISTRY[cls.name] = cls
+    logger.debug("Registering provider=%s", cls.__class__.__name__)
+    _REGISTRY[cls.__class__.__name__] = cls
     return cls
 
 
