@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import ClassVar
 import uuid
 from sqlmodel import Field, SQLModel
 
@@ -13,6 +14,8 @@ class PolledPairBase(SQLModel):
 
 class PolledPair(PolledPairBase, table=True):
     """Polled pair model."""
+
+    __tablename__: ClassVar[str] = "polled_pairs"
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     added_at: datetime = Field(default_factory=datetime.now, index=True)

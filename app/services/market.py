@@ -6,7 +6,6 @@ import logging
 from app.core.config import settings
 from app.models.api.market import ExchangeRate, MarketPairResponse
 from app.models.domain import Ticker, TradingPair
-from app.providers import get_all_providers
 from app.providers.base import BaseProvider
 
 logger = logging.getLogger(settings.title + "[" + __name__ + "]")
@@ -15,8 +14,8 @@ logger = logging.getLogger(settings.title + "[" + __name__ + "]")
 class MarketService:
     """Market service — orchestrates providers to fetch rates."""
 
-    def __init__(self) -> None:
-        self._providers = get_all_providers()
+    def __init__(self, providers: list[BaseProvider]) -> None:
+        self._providers = providers
 
     def _get_pairs(
         self, symbols: list[str], provider: BaseProvider

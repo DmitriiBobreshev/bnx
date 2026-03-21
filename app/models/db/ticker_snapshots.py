@@ -1,5 +1,6 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import ClassVar
 import uuid
 
 
@@ -18,6 +19,8 @@ class TickerSnapshotBase(SQLModel):
 
 class TickerSnapshot(TickerSnapshotBase, table=True):
     """Ticker snapshot model."""
+
+    __tablename__: ClassVar[str] = "ticker_snapshots"
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     recorded_at: datetime = Field(default_factory=datetime.now, index=True)
