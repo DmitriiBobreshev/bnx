@@ -12,10 +12,10 @@ class ExchangeRate(BaseModel):
     ask: str = Field(..., examples=["74001.00"])
 
 
-class MarketPairRequest(BaseModel):
+class MarketPairQuery(BaseModel):
     """Request for market pair data."""
 
-    symbol: str = Field(
+    symbol: list[str] = Field(
         ...,
         description="Trading pair in format <base><quote>",
         examples=["BTCUSDT", "ETHUSDT"],
@@ -29,6 +29,16 @@ class MarketPairResponse(BaseModel):
         ...,
         description="Trading pair in concat format",
         examples=["BTCUSDT"],
+    )
+    base: str = Field(
+        ...,
+        description="Base currency",
+        examples=["BTC"],
+    )
+    quote: str = Field(
+        ...,
+        description="Quote currency",
+        examples=["USDT"],
     )
     sources: list[str] = Field(
         ...,

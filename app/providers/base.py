@@ -5,8 +5,7 @@ from types import MappingProxyType
 import httpx
 from abc import ABC, abstractmethod
 
-from app.models.domain.ticker import Ticker
-from app.models.domain.traiding_pair import TradingPair
+from app.models.domain import Ticker, TradingPair
 from app.core.config import settings
 
 logger: logging.Logger = logging.getLogger(settings.title + "[" + __name__ + "]")
@@ -48,6 +47,11 @@ class BaseProvider(ABC):
     def __init__(self, client: httpx.AsyncClient) -> None:
         """Initialize the provider with a client."""
         self._client = client
+
+    @property
+    def name(self) -> str:
+        """Get provider name."""
+        raise NotImplementedError(f"{type(self).__name__} must implement name")
 
     @property
     @abstractmethod

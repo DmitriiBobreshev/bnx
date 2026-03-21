@@ -1,10 +1,9 @@
 import logging
 from decimal import Decimal
 from types import MappingProxyType
-from app.models.providers.bybit import BybitExchangeResponse, BybitTickerResponse
 from app.providers.base import BaseProvider, register
-from app.models.domain.traiding_pair import TradingPair
-from app.models.domain.ticker import Ticker
+from app.models.domain import TradingPair, Ticker
+from app.models.providers import BybitExchangeResponse, BybitTickerResponse
 from app.core.config import settings
 
 logger: logging.Logger = logging.getLogger(settings.title + "[" + __name__ + "]")
@@ -14,9 +13,15 @@ logger: logging.Logger = logging.getLogger(settings.title + "[" + __name__ + "]"
 class BybitProvider(BaseProvider):
     """Bybit provider."""
 
+    __name: str = "Bybit"
     __base_url: str = "https://api.bybit.com/v5"
     __ticker_url: str = f"{__base_url}/market/tickers"
     __pairs_url: str = f"{__base_url}/market/instruments-info"
+
+    @property
+    def name(self) -> str:
+        """Get provider name."""
+        return self.__name
 
     @property
     def trading_pairs(self) -> MappingProxyType[str, TradingPair]:
@@ -47,7 +52,7 @@ class BybitProvider(BaseProvider):
         data: BybitTickerResponse = response.json()
         res = {}
         for item in data["result"]["list"]:
-            for pair in pairs:
+            for pair in set(pairs):
                 if item["symbol"] == pair.base_key:
                     res[pair] = Ticker(
                         bid_price=Decimal(item["bid1Price"]),

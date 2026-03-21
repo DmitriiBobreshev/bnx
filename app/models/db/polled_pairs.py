@@ -1,22 +1,32 @@
 from datetime import datetime
-from typing import Annotated
-
-from sqlalchemy import DateTime, String, func
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+import uuid
+from sqlmodel import Field, SQLModel
 
 
-class PolledPair(DeclarativeBase):
+class PolledPairBase(SQLModel):
     """Pairs currently being polled by the background task."""
 
-    __tablename__ = "polled_pairs"
+    symbol: str = Field(..., max_length=20, unique=True)
+    base: str = Field(..., max_length=10)
+    quote: str = Field(..., max_length=10)
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    symbol: Mapped[str] = mapped_column(String(20), unique=True)
-    base: Mapped[str] = mapped_column(String(10))
-    quote: Mapped[str] = mapped_column(String(10))
-    added_at: Mapped[
-        Annotated[
-            datetime,
-            mapped_column(DateTime(timezone=True), server_default=func.now()),
-        ]
-    ]
+
+class PolledPair(PolledPairBase, table=True):
+    """Polled pair model."""
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    added_at: datetime = Field(default_factory=datetime.now, index=True)
+
+
+class PolledPairCreate(PolledPairBase):
+    """Create polled pair model."""
+
+    symbol: str
+    base: str
+    quote: str
+
+
+class PolledPairPublic(PolledPairBase):
+    """Public polled pair model."""
+
+    id: uuid.UUID
