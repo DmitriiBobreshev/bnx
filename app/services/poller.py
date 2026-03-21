@@ -13,7 +13,7 @@ from app.models.db import (
 )
 from sqlalchemy.dialects.postgresql import insert
 
-from app.models.domain import TradingPair
+from app.models.domain import Ticker, TradingPair
 from app.services.market import MarketService
 
 logger = logging.getLogger(settings.title + "[" + __name__ + "]")
@@ -47,23 +47,34 @@ class PollerService:
     async def _poll_tick(self) -> None:
         polled_pairs = await self._get_polled_pairs()
         pair_data = await self._market_service.get_rates_for_polled_pairs(polled_pairs)
-        snapshots = []
-        for pair, tickers in pair_data.items():
-            for provider, ticker in tickers.items():
-                snapshots.append(
-                    TickerSnapshotCreate(
-                        symbol=pair.base_key,
-                        source=provider,
-                        bid=ticker.bid_price,
-                        ask=ticker.ask_price,
-                        mid=self._market_service.calculate_mid(ticker),
-                    )
-                )
+        snapshots = await self._format_snapshots(pair_data)
+        await self._record_snapshots(snapshots)
+
+    async def _format_snapshots(
+        self, pair_data: dict[TradingPair, dict[str, Ticker]]
+    ) -> list[TickerSnapshotCreate]:
+        """Format snapshots."""
+        return [
+            TickerSnapshotCreate(
+                symbol=pair.base_key,
+                source=provider,
+                bid=ticker.bid_price,
+                ask=ticker.ask_price,
+                mid=self._market_service.calculate_mid(ticker),
+            )
+            for pair, tickers in pair_data.items()
+            for provider, ticker in tickers.items()
+        ]
+
+    async def _record_snapshots(self, snapshots: list[TickerSnapshotCreate]) -> None:
+        """Record snapshots."""
+        if len(snapshots) == 0:
+            logger.info("No snapshots to record")
+            return
+
         stmt = insert(TickerSnapshot).values([s.model_dump() for s in snapshots])
         await self._session.execute(stmt)
         await self._session.commit()
-        logger.info("Polled %d pairs", len(polled_pairs))
-        logger.info("Recorded %d snapshots", len(snapshots))
 
     async def _get_polled_pairs(self) -> list[TradingPair]:
         """Get all polled pairs."""
