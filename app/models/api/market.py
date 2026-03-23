@@ -17,8 +17,8 @@ class MarketPairQuery(BaseModel):
 
     symbol: list[str] = Field(
         ...,
-        description="Trading pair in format <base><quote>",
-        examples=["BTCUSDT", "ETHUSDT"],
+        description="Trading pair. Allowed formats: 'basequote', 'base/quote', 'base-quote'",
+        examples=["BTCUSDT", "ETHUSDT", "BTC/USDT", "BTC-USDT"],
     )
 
 
